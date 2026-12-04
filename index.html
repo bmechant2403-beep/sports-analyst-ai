@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sports Analyst AI</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #101827;
+  color: white;
+  padding: 20px;
+}
+.container {
+  max-width: 600px;
+  margin: auto;
+}
+h1 { color: #38d99b; }
+.card {
+  background: #1e293b;
+  padding: 20px;
+  border-radius: 12px;
+  margin-top: 20px;
+}
+input, button {
+  width: 100%;
+  padding: 13px;
+  margin: 8px 0;
+  border-radius: 7px;
+  border: none;
+  box-sizing: border-box;
+}
+button {
+  background: #10b981;
+  color: white;
+  font-weight: bold;
+}
+.result {
+  color: #38d99b;
+  line-height: 1.8;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>SPORTS ANALYST AI</h1>
+<p>Plateforme d'analyse statistique multisports</p>
+
+<div class="card">
+<h2>Analyse comparative</h2>
+
+<label>Équipe A</label>
+<input id="teamA" placeholder="Nom de l'équipe A">
+
+<label>Équipe B</label>
+<input id="teamB" placeholder="Nom de l'équipe B">
+
+<label>Buts moyens marqués par A</label>
+<input id="goalsA" type="number" step="0.1" placeholder="Ex : 1.8">
+
+<label>Buts moyens marqués par B</label>
+<input id="goalsB" type="number" step="0.1" placeholder="Ex : 1.2">
+
+<button onclick="analyze()">Lancer l'analyse</button>
+
+<div id="result" class="result"></div>
+</div>
+
+</div>
+
+<script>
+function analyze() {
+ const a = document.getElementById("teamA").value;
+ const b = document.getElementById("teamB").value;
+ const ga = Number(document.getElementById("goalsA").value);
+ const gb = Number(document.getElementById("goalsB").value);
+
+ if (!a || !b ||
+ document.getElementById("goalsA").value === "" ||
+ document.getElementById("goalsB").value === "") {
+ document.getElementById("result").innerText =
+ "Veuillez remplir tous les champs.";
+ return;
+ }
+
+ let comparison = ga > gb
+ ? a + " présente une moyenne de buts supérieure."
+ : ga < gb
+ ? b + " présente une moyenne de buts supérieure."
+ : "Les deux équipes ont la même moyenne.";
+
+ document.getElementById("result").innerHTML =
+ "<h3>Résultat de l'analyse</h3>" +
+ "<p>" + a + " : " + ga + " buts par match</p>" +
+ "<p>" + b + " : " + gb + " buts par match</p>" +
+ "<p>" + comparison + "</p>" +
+ "<p>Analyse descriptive basée sur les données saisies.</p>";
+}
+</script>
+
+</body>
+</html>
