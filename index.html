@@ -1,105 +1,105 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sports Analyst AI</title>
-
+<title>Sports Analyst AI V2</title>
 <style>
-body {
-  font-family: Arial, sans-serif;
-  background: #101827;
-  color: white;
-  padding: 20px;
-}
-.container {
-  max-width: 600px;
-  margin: auto;
-}
-h1 { color: #38d99b; }
-.card {
-  background: #1e293b;
-  padding: 20px;
-  border-radius: 12px;
-  margin-top: 20px;
-}
-input, button {
-  width: 100%;
-  padding: 13px;
-  margin: 8px 0;
-  border-radius: 7px;
-  border: none;
-  box-sizing: border-box;
-}
-button {
-  background: #10b981;
-  color: white;
-  font-weight: bold;
-}
-.result {
-  color: #38d99b;
-  line-height: 1.8;
-}
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#101827;color:#fff;margin:0;padding:20px}
+.container{max-width:650px;margin:auto}
+h1{color:#42d392;text-align:center}
+.subtitle{text-align:center;color:#b8c4d8}
+.card{background:#1d293b;padding:18px;border-radius:12px;margin:18px 0}
+label{display:block;margin:12px 0 6px}
+input{width:100%;padding:12px;border:0;border-radius:7px;font-size:16px}
+button{width:100%;padding:14px;background:#42d392;color:#102018;border:0;border-radius:8px;font-weight:bold;font-size:16px;margin-top:16px}
+.result{white-space:pre-wrap;line-height:1.7;color:#dce7f5}
+small{color:#aab7ca}
 </style>
 </head>
-
 <body>
 <div class="container">
-
 <h1>SPORTS ANALYST AI</h1>
-<p>Plateforme d'analyse statistique multisports</p>
+<p class="subtitle">Version 2.0 — Analyse statistique</p>
 
 <div class="card">
-<h2>Analyse comparative</h2>
+<h3>Comparaison des équipes</h3>
 
 <label>Équipe A</label>
-<input id="teamA" placeholder="Nom de l'équipe A">
+<input id="teamA" placeholder="Ex : Real Madrid">
 
 <label>Équipe B</label>
-<input id="teamB" placeholder="Nom de l'équipe B">
+<input id="teamB" placeholder="Ex : FC Barcelone">
 
-<label>Buts moyens marqués par A</label>
-<input id="goalsA" type="number" step="0.1" placeholder="Ex : 1.8">
+<label>Buts marqués par match — Équipe A</label>
+<input id="aScored" type="number" min="0" step="0.1" placeholder="Ex : 2.1">
 
-<label>Buts moyens marqués par B</label>
-<input id="goalsB" type="number" step="0.1" placeholder="Ex : 1.2">
+<label>Buts encaissés par match — Équipe A</label>
+<input id="aConceded" type="number" min="0" step="0.1" placeholder="Ex : 0.9">
 
-<button onclick="analyze()">Lancer l'analyse</button>
+<label>Buts marqués par match — Équipe B</label>
+<input id="bScored" type="number" min="0" step="0.1" placeholder="Ex : 1.5">
 
-<div id="result" class="result"></div>
+<label>Buts encaissés par match — Équipe B</label>
+<input id="bConceded" type="number" min="0" step="0.1" placeholder="Ex : 1.2">
+
+<button onclick="analyze()">LANCER L'ANALYSE</button>
 </div>
 
+<div class="card">
+<h3>Rapport d'analyse</h3>
+<div id="result" class="result">Les résultats apparaîtront ici.</div>
+</div>
+<small>Outil d'estimation statistique. Les résultats ne garantissent pas l'issue d'un match.</small>
 </div>
 
 <script>
-function analyze() {
- const a = document.getElementById("teamA").value;
- const b = document.getElementById("teamB").value;
- const ga = Number(document.getElementById("goalsA").value);
- const gb = Number(document.getElementById("goalsB").value);
+function analyze(){
+const A=document.getElementById("teamA").value.trim();
+const B=document.getElementById("teamB").value.trim();
+const fields=["aScored","aConceded","bScored","bConceded"];
+const values=fields.map(id=>document.getElementById(id).value);
+const out=document.getElementById("result");
 
- if (!a || !b ||
- document.getElementById("goalsA").value === "" ||
- document.getElementById("goalsB").value === "") {
- document.getElementById("result").innerText =
- "Veuillez remplir tous les champs.";
- return;
- }
+if(!A||!B||values.some(v=>v.trim()==="")){
+out.textContent="Veuillez remplir tous les champs.";
+return;
+}
 
- let comparison = ga > gb
- ? a + " présente une moyenne de buts supérieure."
- : ga < gb
- ? b + " présente une moyenne de buts supérieure."
- : "Les deux équipes ont la même moyenne.";
+const [as,ac,bs,bc]=values.map(Number);
 
- document.getElementById("result").innerHTML =
- "<h3>Résultat de l'analyse</h3>" +
- "<p>" + a + " : " + ga + " buts par match</p>" +
- "<p>" + b + " : " + gb + " buts par match</p>" +
- "<p>" + comparison + "</p>" +
- "<p>Analyse descriptive basée sur les données saisies.</p>";
+if(values.some(v=>!Number.isFinite(Number(v))||Number(v)<0)||A===B){
+out.textContent="Vérifiez les statistiques et les noms des équipes.";
+return;
+}
+
+const scoreA=(as+bc)/2;
+const scoreB=(bs+ac)/2;
+const total=scoreA+scoreB;
+const strengthA=as+bc;
+const strengthB=bs+ac;
+const pA=strengthA/(strengthA+strengthB||1)*100;
+const pB=100-pA;
+
+let conclusion="Équilibre statistique entre les deux équipes.";
+if(pA>55) conclusion=A+" présente un avantage statistique.";
+if(pB>55) conclusion=B+" présente un avantage statistique.";
+
+out.textContent=
+"ÉQUIPE A : "+A+
+"\nÉQUIPE B : "+B+
+"\n\nMOYENNE DE BUTS ESTIMÉE"+
+"\n"+A+" : "+scoreA.toFixed(2)+
+"\n"+B+" : "+scoreB.toFixed(2)+
+"\n\nTOTAL ESTIMÉ : "+total.toFixed(2)+
+"\n\nINDICE COMPARATIF (non assimilable à une probabilité réelle de victoire)"+
+"\n"+A+" : "+pA.toFixed(1)+" %"+
+"\n"+B+" : "+pB.toFixed(1)+" %"+
+"\n\nCONCLUSION : "+conclusion+
+"\n\nCes estimations reposent uniquement sur les moyennes saisies. Elles ne constituent pas une prédiction fiable du résultat.";
 }
 </script>
-
 </body>
 </html>
